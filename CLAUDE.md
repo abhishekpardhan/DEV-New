@@ -56,4 +56,9 @@ New trigger logic should use the handler framework. Tests use `TestDataFactory` 
 
 - `story-review/`, `permission-audit/`, `artifacts/`, `.lead-enrichment-validation/`: analysis, review evidence and isolated deployment payloads for past stories (lead sharing, permission-set regression, role cleanup). Their READMEs record decisions and "not yet deployed" status — read them before touching related metadata (sharing rules, Lead OWD, permission sets/PSGs, roles). E.g. lead-sharing must be deployed from its isolated payload with `--metadata-dir`, not from source.
 - `scripts/permission-set-regression.ps1`: PowerShell audit of permission-set object/field/tab access against expected matrices; writes CSVs to `permission-audit/`.
-- `skills/`: Salesforce-provided agent skill packs (each with `SKILL.md`) covering Apex, metadata deploy, Agentforce, Omni-Channel, etc. Consult the relevant one when a task falls in its domain.
+## Salesforce skills (no MCP server)
+
+Salesforce retired its DX MCP server (`@salesforce/mcp`, end of life 2026-11-02) in favour of agent skills, so this project uses no MCP server: do Salesforce work with the `sf` CLI, guided by the skills.
+
+- `.claude/skills/`: the 21 skills that match this project, loaded automatically: Apex generate/test/debug, metadata deploy/retrieve, SOQL, data, Code Analyzer/ApexGuru, permission sets, sharing rules, objects/fields/validation rules, Flow, LWC, Agentforce, Salesforce docs.
+- `skills/`: the remaining ~234 Salesforce skill packs (Commerce, Field Service, Education, Omni-Channel, ITSM, OmniStudio, Data Cloud…). Not loaded automatically; when a task falls in one of those domains, read `skills/<name>/SKILL.md` directly, or `git mv` it into `.claude/skills/` if it will be used regularly.

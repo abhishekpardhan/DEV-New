@@ -13,7 +13,7 @@
 public without sharing class PincodeLookupQueueable implements Queueable, Database.AllowsCallouts {
     private static final String TOKEN_ENDPOINT = 'callout:Propeli_Token_API/oauth2/token';
     private static final String ENDPOINT =
-        'callout:Propeli_Pincode_API/safeutil-sfdc/api/v1/sfi/fetchAreaByPincode';
+        'callout:Propeli_Pincode_API/preprod-safeutil-sfdc/api/v1/sfi/fetchAreaByPincode';
     // Maximum number of transaction IDs placed in each enqueued job.
     public static final Integer BATCH_SIZE = 50;
 
