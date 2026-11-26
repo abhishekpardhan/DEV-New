@@ -10,19 +10,19 @@ public class LeadTriggerHandler extends TriggerHandler {
     protected override void beforeInsert() {
         LeadEnrichmentService.toUpperCase(newLeads, null);
         // LeadGstService.derivePan(newLeads, null);
-        LeadAssignmentService.onBeforeInsert(newLeads);
+        LeadAssignmentService.prepareAssignmentOnInsert(newLeads);
         LeadDuplicateService.checkPan(newLeads, null);
     }
 
     protected override void afterInsert() {
-        LeadAssignmentService.onAfterInsert(newLeads);
+        LeadAssignmentService.completeAssignmentAfterInsert(newLeads);
         // LeadGstService.enqueueVerification(newLeads, null);
     }
 
     protected override void beforeUpdate() {
         LeadEnrichmentService.toUpperCase(newLeads,oldLeadsMap);
         // LeadGstService.derivePan(newLeads,oldLeadsMap);
-        LeadAssignmentService.onBeforeUpdate(newLeads, oldLeadsMap);
+        LeadAssignmentService.processCentralDeskRequest(newLeads, oldLeadsMap);
         // LeadGstService.checkStateVsRegion(
         //     newLeads,oldLeadsMap
         // );

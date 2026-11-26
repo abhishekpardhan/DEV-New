@@ -29,8 +29,10 @@ trigger trg_JourneyUpdateEvent on Update_Event__e (after insert) {
             Database.update(eventList, false);
         }
         if (!leadsToUpdate.isEmpty()) {
+            TriggerUtility.byPassTrigger = true;
             Database.SaveResult[] results = Database.update(
                 leadsToUpdate, false, AccessLevel.SYSTEM_MODE);
+            TriggerUtility.byPassTrigger = false;
             for (Integer i = 0; i < results.size(); i++) {
                 if (!results[i].isSuccess()) {
                     for (Database.Error error : results[i].getErrors()) {

@@ -1,45 +1,24 @@
 @IsTest
 public class PincodeApiMock implements HttpCalloutMock {
-    // Change here if the Named Credential name changes
-    public static final String TOKEN_ENDPOINT = 'callout:Propeli_Token_API/oauth2/token';
-    public static final String API_ENDPOINT =
-        'callout:Propeli_Pincode_API/safeutil-sfdc/api/v1/sfi/fetchAreaByPincode';
+    private static final String TEST_TOKEN = 'fictional-test-token';
 
-    private List<Integer> codes;
-    private List<String> bodies;
-    private Boolean throwCallout;
+    private Integer defaultStatusCode;
+    private String defaultResponseBody;
+    // Per-pincode responses; these take priority over the default response.
+    private Map<String, Integer> statusCodeByPincode = new Map<String, Integer>();
+    private Map<String, String> responseBodyByPincode = new Map<String, String>();
 
-    // Optional per-pincode responses (take priority over the default list)
-    private Map<String, Integer> codeByPincode = new Map<String, Integer>();
-    private Map<String, String>  bodyByPincode = new Map<String, String>();
-
-    public Integer calls = 0;       // pincode API calls only
+    public Integer calls = 0; // pincode endpoint calls only
     public Integer tokenCalls = 0;
     public Integer tokenStatusCode = 200;
-    public String tokenBody = '{"access_token":"fictional-test-token","expires_in":3600}';
-    public Boolean throwTokenCallout = false;
+    public String tokenBody = '{"access_token":"' + TEST_TOKEN + '","expires_in":3600}';
 
-    // Problems found inside the mock. Test must call assertClean().
+    // Request problems found by the mock. Call assertClean() to fail on them.
     public List<String> violations = new List<String>();
 
     public PincodeApiMock(Integer statusCode, String body) {
-        this.codes = new List<Integer>{statusCode};
-        this.bodies = new List<String>{body};
-        this.throwCallout = false;
-    }
-
-    public PincodeApiMock(List<Integer> codes, List<String> bodies) {
-        System.assert(codes != null && !codes.isEmpty());
-        System.assertEquals(codes.size(), bodies.size());
-        this.codes = codes.clone();
-        this.bodies = bodies.clone();
-        this.throwCallout = false;
-    }
-
-    public PincodeApiMock(Boolean throwCallout) {
-        this.throwCallout = throwCallout;
-        this.codes = new List<Integer>{500};
-        this.bodies = new List<String>{'{}'};
+        this.defaultStatusCode = statusCode;
+        this.defaultResponseBody = body;
     }
 
     // ---------- Ready-made responses (confirmed API shapes) ----------
@@ -47,11 +26,6 @@ public class PincodeApiMock implements HttpCalloutMock {
     // One or more areas. Region has a trailing space on purpose, like the real API.
     public static PincodeApiMock success(Integer numberOfAreas) {
         return new PincodeApiMock(200, successBody(numberOfAreas, 'MUMBAI '));
-    }
-
-    // Area found but no regionName
-    public static PincodeApiMock successWithoutRegion() {
-        return new PincodeApiMock(200, successBody(1, null));
     }
 
     // Pincode not serviceable: SUCCESS with data = {}
@@ -78,14 +52,13 @@ public class PincodeApiMock implements HttpCalloutMock {
         return '{"message":"Fetch active area by pincode","data":{},"status":"SUCCESS"}';
     }
 
-    // Different answer for a specific pincode, e.g. for mixed batches (T-21)
-    public PincodeApiMock forPincode(String pincode, Integer statusCode, String body) {
-        codeByPincode.put(pincode, statusCode);
-        bodyByPincode.put(pincode, body);
+    // Different answer for a specific pincode, e.g. for mixed batches.
+    public PincodeApiMock withResponseForPincode(String pincode, Integer statusCode, String body) {
+        statusCodeByPincode.put(pincode, statusCode);
+        responseBodyByPincode.put(pincode, body);
         return this;
     }
 
-    // Call at the end of the test
     public void assertClean() {
         System.assertEquals(0, violations.size(),
             'Mock found unexpected request details: ' + String.join(violations, ' | '));
@@ -93,59 +66,46 @@ public class PincodeApiMock implements HttpCalloutMock {
 
     // ---------- HttpCalloutMock ----------
     public HttpResponse respond(HttpRequest request) {
-        check('POST'.equals(request.getMethod()), 'Method must be POST');
+        recordViolation('POST'.equals(request.getMethod()), 'Method must be POST');
 
-        if (request.getEndpoint() == TOKEN_ENDPOINT) {
-            check('application/x-www-form-urlencoded'.equals(request.getHeader('Content-Type')),
+        if (request.getEndpoint() == PincodeLookupQueueable.TOKEN_ENDPOINT) {
+            recordViolation('application/x-www-form-urlencoded'.equals(request.getHeader('Content-Type')),
                 'Token request Content-Type');
-            check('grant_type=client_credentials&scope=authtest%2Fwaybillapps'.equals(request.getBody()),
+            recordViolation('grant_type=client_credentials&scope=authtest%2Fwaybillapps'.equals(request.getBody()),
                 'Token request body');
             tokenCalls++;
-           // if (throwTokenCallout) throw new CalloutException('Simulated token timeout');
             HttpResponse tokenResponse = new HttpResponse();
             tokenResponse.setStatusCode(tokenStatusCode);
             tokenResponse.setBody(tokenBody);
             return tokenResponse;
         }
 
-        check(API_ENDPOINT.equals(request.getEndpoint()), 'Unexpected endpoint: ' + request.getEndpoint());
-        check('application/json'.equals(request.getHeader('Content-Type')), 'API Content-Type');
-        // Raw token: must not start with "Bearer "
-        check('fictional-test-token'.equals(request.getHeader('Authorization')),
+        recordViolation(PincodeLookupQueueable.PINCODE_ENDPOINT.equals(request.getEndpoint()),
+            'Unexpected endpoint: ' + request.getEndpoint());
+        recordViolation('application/json'.equals(request.getHeader('Content-Type')), 'API Content-Type');
+        recordViolation(TEST_TOKEN.equals(request.getHeader('Authorization')),
             'Authorization must be the raw token, no Bearer prefix');
 
         String pincode;
         try {
             Map<String, Object> payload = (Map<String, Object>) JSON.deserializeUntyped(request.getBody());
-            check(payload.size() == 1, 'Body must contain only pincode');
+            recordViolation(payload.size() == 1, 'Body must contain only pincode');
             pincode = (String) payload.get('pincode');
-            check(pincode != null, 'pincode must be a String');
+            recordViolation(pincode != null, 'pincode must be a String');
         } catch (Exception e) {
             violations.add('Bad request body: ' + e.getMessage());
         }
-
         calls++;
-        //if (throwCallout) throw new CalloutException('Simulated pincode callout timeout');
 
-        Integer code;
-        String body;
-        if (pincode != null && codeByPincode.containsKey(pincode)) {
-            code = codeByPincode.get(pincode);
-            body = bodyByPincode.get(pincode);
-        } else {
-            Integer index = Math.min(calls - 1, codes.size() - 1);
-            code = codes[index];
-            body = bodies[index];
-        }
-
+        Boolean hasPincodeResponse = pincode != null && statusCodeByPincode.containsKey(pincode);
         HttpResponse response = new HttpResponse();
-        response.setStatusCode(code);
+        response.setStatusCode(hasPincodeResponse ? statusCodeByPincode.get(pincode) : defaultStatusCode);
         response.setHeader('Content-Type', 'application/json');
-        response.setBody(body);
+        response.setBody(hasPincodeResponse ? responseBodyByPincode.get(pincode) : defaultResponseBody);
         return response;
     }
 
-    private void check(Boolean condition, String message) {
+    private void recordViolation(Boolean condition, String message) {
         if (!condition) violations.add(message);
     }
 }

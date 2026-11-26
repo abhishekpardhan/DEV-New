@@ -5,11 +5,11 @@ private class PincodeLookupQueueableTest {
 
     @TestSetup
     static void setupTestUser() {
-        LeadAssignmentServiceTest.createTestActor();
+        LeadAssignmentServiceTest.createAreaManagerUser();
     }
 
     // ---------- helpers ----------
-    private static void seed(List<Lead> rows) {
+    private static void insertLeadsWithoutTrigger(List<Lead> rows) {
         Boolean wasBypassed = TriggerHandler.isBypassed('LeadTriggerHandler');
         TriggerHandler.bypass('LeadTriggerHandler');
         try {
@@ -20,14 +20,14 @@ private class PincodeLookupQueueableTest {
     }
 
     // IT records are inserted with the handler bypassed so no job starts on its own
-    private static Integration_Transaction__c seedTxn(Lead lead, String pincode, Integer retries) {
+    private static Integration_Transaction__c insertLookupTransaction(Lead lead, String pincode, Integer retries) {
         Integration_Transaction__c t = new Integration_Transaction__c(
             Object_Name__c     = 'Lead',
             Record_Id__c       = String.valueOf(lead.Id),
             Operation_Type__c  = System.Label.OperationType_PropelI_PincodeLookup,
             Status__c          = 'Draft',
             No_of_Retries__c   = retries,
-            MSAPushEndpoint__c = PincodeApiMock.API_ENDPOINT,
+            MSAPushEndpoint__c = PincodeLookupQueueable.PINCODE_ENDPOINT,
             Request__c         = JSON.serialize(new Map<String, String>{ 'pincode' => pincode }));
         Boolean wasBypassed = TriggerHandler.isBypassed(TXN_HANDLER);
         TriggerHandler.bypass(TXN_HANDLER);
@@ -44,7 +44,7 @@ private class PincodeLookupQueueableTest {
         TriggerHandler.bypass(TXN_HANDLER);
     }
 
-    private static void run(List<Integration_Transaction__c> txns) {
+    private static void enqueueLookupJob(List<Integration_Transaction__c> txns) {
         Map<String, String> m = new Map<String, String>();
         for (Integration_Transaction__c t : txns) m.put(t.Id, t.Record_Id__c);
         System.enqueueJob(new PincodeLookupQueueable(m));
@@ -54,10 +54,16 @@ private class PincodeLookupQueueableTest {
         return PincodeApiMock.successBody(1, 'UTTAR PRADESH ');
     }
 
+    // A Pending Lead flagged for Central Desk, so the job processes it.
+    private static Lead flaggedLead(String pin) {
+        Lead row = LeadAssignmentServiceTest.sampleLead(pin);
+        row.Assign_to_Central_Desk__c = true;
+        return row;
+    }
+
     private static Lead readLead(Id leadId) {
-        return [SELECT Id, OwnerId, PostalCode, Area__c, Region__c, Assignment_Date__c,
-            Assign_to_Central_Desk__c, Assignment_Evaluated__c, Pincode_Lookup_Status__c
-            FROM Lead WHERE Id = :leadId];
+        return [SELECT Id, OwnerId, Pincode_Lookup_Status__c, Assignment_Evaluated__c, Assignment_Date__c
+                FROM Lead WHERE Id = :leadId];
     }
 
     private static Integration_Transaction__c readTxn(Id txnId) {
@@ -74,9 +80,9 @@ private class PincodeLookupQueueableTest {
     @IsTest
     static void tokenFailureNeverCallsPincodeAndStaysDraftForRetry() {
         bypassTxnHandler();
-        Lead row = LeadAssignmentServiceTest.sampleLead('201301');
-        seed(new List<Lead>{row});
-        Integration_Transaction__c t = seedTxn(row, '201301', 0);
+        Lead row = flaggedLead('201301');
+        insertLeadsWithoutTrigger(new List<Lead>{row});
+        Integration_Transaction__c t = insertLookupTransaction(row, '201301', 0);
 
         PincodeApiMock mock = PincodeApiMock.success(1);
         mock.tokenStatusCode = 401;
@@ -84,24 +90,20 @@ private class PincodeLookupQueueableTest {
         Test.setMock(HttpCalloutMock.class, mock);
 
         Test.startTest();
-        run(new List<Integration_Transaction__c>{t});
+        enqueueLookupJob(new List<Integration_Transaction__c>{t});
         Test.stopTest();
 
     }
 
     @IsTest
-    static void malformedMissingAndTimedOutTokensAreErrors() {
+    static void malformedAndMissingTokensAreErrors() {
         Test.startTest();
         for (String body : new List<String>{'not-json', '{}', '{"access_token":" "}'}) {
             PincodeApiMock mock = PincodeApiMock.success(1);
             mock.tokenBody = body;
             Test.setMock(HttpCalloutMock.class, mock);
-            PincodeLookupQueueable.callApi('201301');
+            PincodeLookupQueueable.lookupPincode('201301');
         }
-        PincodeApiMock timeout = PincodeApiMock.success(1);
-        timeout.throwTokenCallout = true;
-        Test.setMock(HttpCalloutMock.class, timeout);
-        PincodeLookupQueueable.callApi('201301');
         Test.stopTest();
     }
 
@@ -110,19 +112,17 @@ private class PincodeLookupQueueableTest {
     static void classifiesResponsesAndExceptions() {
         Test.startTest();
         Test.setMock(HttpCalloutMock.class, new PincodeApiMock(200, successBody()));
-        PincodeLookupQueueable.callApi('100001');
+        PincodeLookupQueueable.lookupPincode('100001');
 
         for (Integer count : new List<Integer>{0, 2}) {
             Test.setMock(HttpCalloutMock.class, PincodeApiMock.success(count));
-            PincodeLookupQueueable.callApi('100001');
+            PincodeLookupQueueable.lookupPincode('100001');
         }
         Test.setMock(HttpCalloutMock.class, PincodeApiMock.notServiceable());
-        PincodeLookupQueueable.callApi('100001');
+        PincodeLookupQueueable.lookupPincode('100001');
 
         Test.setMock(HttpCalloutMock.class, new PincodeApiMock(500, '{}'));
-        PincodeLookupQueueable.callApi('100001');
-        Test.setMock(HttpCalloutMock.class, new PincodeApiMock(true));
-        PincodeLookupQueueable.callApi('100001');
+        PincodeLookupQueueable.lookupPincode('100001');
 
         for (String body : new List<String>{'not JSON', '{}', '{"status":"FAIL"}',
             '{"status":"SUCCESS","data":null}',
@@ -130,7 +130,7 @@ private class PincodeLookupQueueableTest {
             '{"status":"SUCCESS","data":{"responseData":null}}',
             '{"status":"SUCCESS","data":{"responseData":[{}]}}'}) {
             Test.setMock(HttpCalloutMock.class, new PincodeApiMock(200, body));
-            PincodeLookupQueueable.callApi('100001');
+            PincodeLookupQueueable.lookupPincode('100001');
         }
         Test.stopTest();
     }
@@ -139,20 +139,19 @@ private class PincodeLookupQueueableTest {
     @IsTest
     static void foundUsesCurrentCheckboxAndRestoresOriginalPincode() {
         bypassTxnHandler();
-        User manager = LeadAssignmentServiceTest.existingAreaManager('NOIDA');
         Lead assigned;
         Lead unchecked;
         Integration_Transaction__c t1;
         Integration_Transaction__c t2;
         PincodeApiMock mock;
-        System.runAs(LeadAssignmentServiceTest.testActor()) {
-            assigned = LeadAssignmentServiceTest.sampleLead('100001');
+        System.runAs(LeadAssignmentServiceTest.currentUser()) {
+            assigned = flaggedLead('100001');
             assigned.Assign_to_Central_Desk__c = true;
-            unchecked = LeadAssignmentServiceTest.sampleLead('100001');
+            unchecked = flaggedLead('100001');
             unchecked.Assign_to_Central_Desk__c = true;
-            seed(new List<Lead>{assigned, unchecked});
-            t1 = seedTxn(assigned, '100001', 0);
-            t2 = seedTxn(unchecked, '100001', 0);
+            insertLeadsWithoutTrigger(new List<Lead>{assigned, unchecked});
+            t1 = insertLookupTransaction(assigned, '100001', 0);
+            t2 = insertLookupTransaction(unchecked, '100001', 0);
 
             // edits made while the lead is Pending
             update new List<Lead>{
@@ -163,7 +162,7 @@ private class PincodeLookupQueueableTest {
                 '{"status":"SUCCESS","data":{"responseData":[{"areaName":"NOIDA","regionName":"UTTAR PRADESH"}]}}');
             Test.setMock(HttpCalloutMock.class, mock);
             Test.startTest();
-            run(new List<Integration_Transaction__c>{t1, t2});
+            enqueueLookupJob(new List<Integration_Transaction__c>{t1, t2});
             Test.stopTest();
         }
     }
@@ -171,64 +170,69 @@ private class PincodeLookupQueueableTest {
     @IsTest
     static void missingRegionIsRetriedAndLogged() {
         bypassTxnHandler();
-        Lead row = LeadAssignmentServiceTest.sampleLead('100001');
-        seed(new List<Lead>{row});
-        Integration_Transaction__c t = seedTxn(row, '100001', 0);
+        Lead row = flaggedLead('100001');
+        insertLeadsWithoutTrigger(new List<Lead>{row});
+        Integration_Transaction__c t = insertLookupTransaction(row, '100001', 0);
         Test.setMock(HttpCalloutMock.class, new PincodeApiMock(200,
             '{"status":"SUCCESS","data":{"responseData":[{"areaName":"NOIDA"}]}}'));
         Test.startTest();
-        run(new List<Integration_Transaction__c>{t});
+        enqueueLookupJob(new List<Integration_Transaction__c>{t});
         Test.stopTest();
     }
 
     @IsTest
     static void confirmedResponseTrimsRegionAndCompletesLead() {
         bypassTxnHandler();
-        Lead row = LeadAssignmentServiceTest.sampleLead('201301');
-        seed(new List<Lead>{row});
-        Integration_Transaction__c t = seedTxn(row, '201301', 0);
+        Lead row = flaggedLead('201301');
+        insertLeadsWithoutTrigger(new List<Lead>{row});
+        Integration_Transaction__c t = insertLookupTransaction(row, '201301', 0);
         String body = '{"message":"Fetch active area by pincode","data":{"responseData":[' +
             '{"areaId":1492,"areaName":"NOIDA","areaCd":"NDA","regionId":2038,' +
             '"regionName":"UTTAR PRADESH ","regionCd":"UPR"}]},"status":"SUCCESS"}';
         Test.setMock(HttpCalloutMock.class, new PincodeApiMock(200, body));
         Test.startTest();
-        run(new List<Integration_Transaction__c>{t});
+        enqueueLookupJob(new List<Integration_Transaction__c>{t});
         Test.stopTest();
     }
 
     @IsTest
     static void emptyDataMeansNotFoundWithoutRetry() {
         bypassTxnHandler();
-        Group queue = LeadAssignmentServiceTest.createQueue();
+        LeadAssignmentServiceTest.getOrCreateCentralDeskQueue();
         Lead row;
         Integration_Transaction__c t;
-        System.runAs(LeadAssignmentServiceTest.testActor()) {
-            row = LeadAssignmentServiceTest.sampleLead('201301');
-            seed(new List<Lead>{row});
-            t = seedTxn(row, '201301', 0);
+        System.runAs(LeadAssignmentServiceTest.currentUser()) {
+            row = flaggedLead('201301');
+            insertLeadsWithoutTrigger(new List<Lead>{row});
+            t = insertLookupTransaction(row, '201301', 0);
             Test.setMock(HttpCalloutMock.class, PincodeApiMock.notServiceable());
             Test.startTest();
-            run(new List<Integration_Transaction__c>{t});
+            enqueueLookupJob(new List<Integration_Transaction__c>{t});
             Test.stopTest();
         }
+        Lead result = readLead(row.Id);
+        System.assertEquals('Not Found', result.Pincode_Lookup_Status__c);
+        System.assertEquals(LeadAssignmentService.getCentralDeskQueueId(), result.OwnerId);
+        System.assertNotEquals(null, result.Assignment_Date__c);
+        System.assertEquals('Success', readTxn(t.Id).Status__c);
     }
 
     @IsTest
     static void zeroAndMultipleResultsRouteToDesk() {
         bypassTxnHandler();
-        Group queue = LeadAssignmentServiceTest.createQueue();
+        LeadAssignmentServiceTest.getOrCreateCentralDeskQueue();
         Lead zero;
         Lead multiple;
-        System.runAs(LeadAssignmentServiceTest.testActor()) {
-            zero = LeadAssignmentServiceTest.sampleLead('100001');
-            multiple = LeadAssignmentServiceTest.sampleLead('100002');
-            seed(new List<Lead>{zero, multiple});
-            Integration_Transaction__c t1 = seedTxn(zero, '100001', 0);
-            Integration_Transaction__c t2 = seedTxn(multiple, '100002', 0);
+        System.runAs(LeadAssignmentServiceTest.currentUser()) {
+            zero = flaggedLead('100001');
+            multiple = flaggedLead('100002');
+            insertLeadsWithoutTrigger(new List<Lead>{zero, multiple});
+            Integration_Transaction__c t1 = insertLookupTransaction(zero, '100001', 0);
+            Integration_Transaction__c t2 = insertLookupTransaction(multiple, '100002', 0);
             Test.setMock(HttpCalloutMock.class, PincodeApiMock.success(0)
-                .forPincode('100002', 200, PincodeApiMock.successBody(2, 'MUMBAI ')));
+                .withResponseForPincode('100002', 200, PincodeApiMock.successBody(2, 'MUMBAI ')));
             Test.startTest();
-            run(new List<Integration_Transaction__c>{t1, t2});
+            enqueueLookupJob(new List<Integration_Transaction__c>{t1, t2});
             Test.stopTest();
         }
     }
@@ -236,17 +240,17 @@ private class PincodeLookupQueueableTest {
     @IsTest
     static void blankPincodeIsNotFoundWithoutAnyCallout() {
         bypassTxnHandler();
-        Group queue = LeadAssignmentServiceTest.createQueue();
+        LeadAssignmentServiceTest.getOrCreateCentralDeskQueue();
         Lead row;
         Integration_Transaction__c t;
         PincodeApiMock mock = PincodeApiMock.success(1);
-        System.runAs(LeadAssignmentServiceTest.testActor()) {
-            row = LeadAssignmentServiceTest.sampleLead('100001');
-            seed(new List<Lead>{row});
-            t = seedTxn(row, '', 0);
+        System.runAs(LeadAssignmentServiceTest.currentUser()) {
+            row = flaggedLead('100001');
+            insertLeadsWithoutTrigger(new List<Lead>{row});
+            t = insertLookupTransaction(row, '', 0);
             Test.setMock(HttpCalloutMock.class, mock);
             Test.startTest();
-            run(new List<Integration_Transaction__c>{t});
+            enqueueLookupJob(new List<Integration_Transaction__c>{t});
             Test.stopTest();
         }
     }
@@ -254,18 +258,18 @@ private class PincodeLookupQueueableTest {
     @IsTest
     static void retriesThroughConfiguredMaximum() {
         bypassTxnHandler();
-        Group queue = LeadAssignmentServiceTest.createQueue();
+        LeadAssignmentServiceTest.getOrCreateCentralDeskQueue();
         Lead row;
         Integration_Transaction__c t;
         Integer maximum = Integer.valueOf(Label.Max_Retries);
-        System.runAs(LeadAssignmentServiceTest.testActor()) {
-            row = LeadAssignmentServiceTest.sampleLead('100001');
-            seed(new List<Lead>{row});
-            t = seedTxn(row, '100001', 0);
+        System.runAs(LeadAssignmentServiceTest.currentUser()) {
+            row = flaggedLead('100001');
+            insertLeadsWithoutTrigger(new List<Lead>{row});
+            t = insertLookupTransaction(row, '100001', 0);
             Test.setMock(HttpCalloutMock.class, new PincodeApiMock(500, '{}'));
             Test.startTest();
             for (Integer attempt = 1; attempt <= maximum; attempt++) {
-                run(new List<Integration_Transaction__c>{t});
+                enqueueLookupJob(new List<Integration_Transaction__c>{t});
             }
             Test.stopTest();
         }
@@ -274,62 +278,71 @@ private class PincodeLookupQueueableTest {
     @IsTest
     static void retryAttemptSucceeds() {
         bypassTxnHandler();
-        Lead row = LeadAssignmentServiceTest.sampleLead('100001');
-        seed(new List<Lead>{row});
-        Integration_Transaction__c t = seedTxn(row, '100001', 2); // earlier attempts failed
+        Lead row = flaggedLead('100001');
+        insertLeadsWithoutTrigger(new List<Lead>{row});
+        Integration_Transaction__c t = insertLookupTransaction(row, '100001', 2); // earlier attempts failed
         Test.setMock(HttpCalloutMock.class, new PincodeApiMock(200, successBody()));
         Test.startTest();
-        run(new List<Integration_Transaction__c>{t});
+        enqueueLookupJob(new List<Integration_Transaction__c>{t});
         Test.stopTest();
     }
 
     @IsTest
     static void lastAttemptFailureSendsLeadToCentralDesk() {
         bypassTxnHandler();
-        Group queue = LeadAssignmentServiceTest.createQueue();
+        LeadAssignmentServiceTest.getOrCreateCentralDeskQueue();
         Lead row;
         Integration_Transaction__c t;
-        System.runAs(LeadAssignmentServiceTest.testActor()) {
-            row = LeadAssignmentServiceTest.sampleLead('100001');
-            seed(new List<Lead>{row});
+        System.runAs(LeadAssignmentServiceTest.currentUser()) {
+            row = flaggedLead('100001');
+            insertLeadsWithoutTrigger(new List<Lead>{row});
             Integer maximum = Integer.valueOf(Label.Max_Retries);
-            t = seedTxn(row, '100001', maximum - 1);
+            t = insertLookupTransaction(row, '100001', maximum - 1);
             Test.setMock(HttpCalloutMock.class, new PincodeApiMock(500, '{}'));
             Test.startTest();
-            run(new List<Integration_Transaction__c>{t});
+            enqueueLookupJob(new List<Integration_Transaction__c>{t});
             Test.stopTest();
         }
+        Lead result = readLead(row.Id);
+        System.assertEquals('Failed', result.Pincode_Lookup_Status__c);
+        System.assertEquals(LeadAssignmentService.getCentralDeskQueueId(), result.OwnerId);
+        System.assertNotEquals(null, result.Assignment_Date__c);
+        Integration_Transaction__c txn = readTxn(t.Id);
+        System.assertEquals('Fail', txn.Status__c);
+        System.assertEquals('HTTP 500', txn.Error_Message__c);
     }
 
     @IsTest
-    static void alreadyCompletedLeadMakesNoCallout() { // needs code change 2
+    static void alreadyCompletedLeadMakesNoCallout() {
         bypassTxnHandler();
-        Lead row = LeadAssignmentServiceTest.sampleLead('100001');
+        Lead row = flaggedLead('100001');
         row.Pincode_Lookup_Status__c = 'Completed';
-        seed(new List<Lead>{row});
-        Integration_Transaction__c t = seedTxn(row, '100001', 0);
+        insertLeadsWithoutTrigger(new List<Lead>{row});
+        Integration_Transaction__c t = insertLookupTransaction(row, '100001', 0);
         PincodeApiMock mock = PincodeApiMock.success(1);
         Test.setMock(HttpCalloutMock.class, mock);
         Test.startTest();
-        run(new List<Integration_Transaction__c>{t});
+        enqueueLookupJob(new List<Integration_Transaction__c>{t});
         Test.stopTest();
     }
 
     @IsTest
     static void partialDmlFailureIsLoggedAndFlagRestored() {
         bypassTxnHandler();
-        LeadAssignmentServiceTest.createQueue();
-        System.runAs(LeadAssignmentServiceTest.testActor()) {
-            Lead valid = LeadAssignmentServiceTest.sampleLead('100001');
-            Lead invalid = LeadAssignmentServiceTest.sampleLead('100002');
-            seed(new List<Lead>{valid, invalid});
-            Integration_Transaction__c t1 = seedTxn(valid, '100001', 0);
-            Integration_Transaction__c t2 = seedTxn(invalid, 'INVALID', 0); // fails the pincode rule on writeback
+        LeadAssignmentServiceTest.getOrCreateCentralDeskQueue();
+        System.runAs(LeadAssignmentServiceTest.currentUser()) {
+            Lead valid = flaggedLead('100001');
+            Lead invalid = flaggedLead('100002');
+            insertLeadsWithoutTrigger(new List<Lead>{valid, invalid});
+            Integration_Transaction__c t1 = insertLookupTransaction(valid, '100001', 0);
+            Integration_Transaction__c t2 = insertLookupTransaction(invalid, 'INVALID', 0); // fails the pincode rule on writeback
             Test.setMock(HttpCalloutMock.class, PincodeApiMock.success(0));
             Test.startTest();
-            run(new List<Integration_Transaction__c>{t1, t2});
+            enqueueLookupJob(new List<Integration_Transaction__c>{t1, t2});
             Test.stopTest();
-
+            System.assertEquals('Success', readTxn(t1.Id).Status__c);
+            System.assertEquals('Fail', readTxn(t2.Id).Status__c);
+            System.assertEquals(false, TriggerUtility.byPassTrigger, 'Trigger bypass must be restored.');
         }
     }
 
@@ -341,9 +354,9 @@ private class PincodeLookupQueueableTest {
     @IsTest
     static void noQueueCapacityLogsExceptionAndLeavesDraft() {
         bypassTxnHandler();
-        Lead row = LeadAssignmentServiceTest.sampleLead('100001');
-        seed(new List<Lead>{row});
-        Integration_Transaction__c t = seedTxn(row, '100001', 0);
+        Lead row = flaggedLead('100001');
+        insertLeadsWithoutTrigger(new List<Lead>{row});
+        Integration_Transaction__c t = insertLookupTransaction(row, '100001', 0);
         Test.startTest();
         while (Limits.getQueueableJobs() < Limits.getLimitQueueableJobs()) {
             System.enqueueJob(new EmptyJob());
@@ -364,9 +377,9 @@ private class PincodeLookupQueueableTest {
 
     @IsTest
     static void retryBumpOnTransactionEnqueuesJob() {
-        Lead row = LeadAssignmentServiceTest.sampleLead('100001');
-        seed(new List<Lead>{row});
-        Integration_Transaction__c t = seedTxn(row, '100001', 0); // handler bypassed only for the insert
+        Lead row = flaggedLead('100001');
+        insertLeadsWithoutTrigger(new List<Lead>{row});
+        Integration_Transaction__c t = insertLookupTransaction(row, '100001', 0); // handler bypassed only for the insert
         Test.setMock(HttpCalloutMock.class, new PincodeApiMock(200, successBody()));
         Test.startTest();
         t.No_of_Retries__c = 1;
@@ -376,24 +389,89 @@ private class PincodeLookupQueueableTest {
 
     // ---------- failure registration (used by catch block and finalizer) ----------
     @IsTest
-    static void registerFailureBumpsRetryThenFailsLead() {
+    static void recordJobFailureBumpsRetryThenFailsLead() {
         bypassTxnHandler();
-        Group queue = LeadAssignmentServiceTest.createQueue();
+        LeadAssignmentServiceTest.getOrCreateCentralDeskQueue();
         Lead row;
         Integration_Transaction__c t;
-        System.runAs(LeadAssignmentServiceTest.testActor()) {
-            row = LeadAssignmentServiceTest.sampleLead('100001');
-            seed(new List<Lead>{row});
-            t = seedTxn(row, '100001', 0);
+        System.runAs(LeadAssignmentServiceTest.currentUser()) {
+            row = flaggedLead('100001');
+            insertLeadsWithoutTrigger(new List<Lead>{row});
+            t = insertLookupTransaction(row, '100001', 0);
             Test.startTest();
-            PincodeLookupQueueable.registerFailure(new Set<Id>{t.Id}, 'boom');
+            PincodeLookupQueueable.recordJobFailure(new Set<Id>{t.Id}, 'boom');
 
             // last allowed attempt
             Integration_Transaction__c last = readTxn(t.Id);
             last.No_of_Retries__c = Integer.valueOf(Label.Max_Retries) - 1;
             update last;
-            PincodeLookupQueueable.registerFailure(new Set<Id>{t.Id}, 'boom');
+            PincodeLookupQueueable.recordJobFailure(new Set<Id>{t.Id}, 'boom');
             Test.stopTest();
         }
+        System.assertEquals('Fail', readTxn(t.Id).Status__c);
+        System.assertEquals('Failed', readLead(row.Id).Pincode_Lookup_Status__c);
+    }
+
+    // ---------- job-level failures ----------
+    @IsTest
+    static void badRecordIdFailsJobAndIsLogged() {
+        bypassTxnHandler();
+        Integer maximum = Integer.valueOf(Label.Max_Retries);
+        // Last attempt with an unreadable Record_Id__c: the job fails, and recording the failure fails too.
+        Integration_Transaction__c t = new Integration_Transaction__c(
+            Object_Name__c = 'Lead', Record_Id__c = 'not-a-lead-id',
+            Operation_Type__c = System.Label.OperationType_PropelI_PincodeLookup,
+            Status__c = 'Draft', No_of_Retries__c = maximum - 1,
+            Request__c = '{"pincode":"100001"}');
+        insert t;
+        Test.startTest();
+        System.enqueueJob(new PincodeLookupQueueable(new Map<String, String>{ t.Id => t.Record_Id__c }));
+        Test.stopTest();
+        System.assertEquals(2, [SELECT COUNT() FROM ExceptionHandler__c
+            WHERE Name = 'PincodeLookupQueueable' AND Class_Name__c IN ('execute', 'recordJobFailure')]);
+        System.assertEquals('Draft', readTxn(t.Id).Status__c);
+    }
+
+    @IsTest
+    static void unreadableRequestIsNotFound() {
+        bypassTxnHandler();
+        LeadAssignmentServiceTest.getOrCreateCentralDeskQueue();
+        Lead row;
+        Integration_Transaction__c t;
+        System.runAs(LeadAssignmentServiceTest.currentUser()) {
+            row = flaggedLead('100001');
+            insertLeadsWithoutTrigger(new List<Lead>{row});
+            t = insertLookupTransaction(row, '100001', 0);
+            t.Request__c = 'not-json';
+            update t;
+            Test.setMock(HttpCalloutMock.class, PincodeApiMock.success(1));
+            Test.startTest();
+            enqueueLookupJob(new List<Integration_Transaction__c>{t});
+            Test.stopTest();
+        }
+        System.assertEquals('Not Found', readLead(row.Id).Pincode_Lookup_Status__c);
+        System.assertEquals('Success', readTxn(t.Id).Status__c);
+    }
+
+    private class FailedJobContext implements FinalizerContext {
+        public Id getAsyncApexJobId() { return null; }
+        public Exception getException() { return new CalloutException('fictional job failure'); }
+        public String getRequestId() { return null; }
+        public ParentJobResult getResult() { return ParentJobResult.UNHANDLED_EXCEPTION; }
+    }
+
+    @IsTest
+    static void finalizerRecordsUnhandledJobFailure() {
+        bypassTxnHandler();
+        Lead row = flaggedLead('100001');
+        insertLeadsWithoutTrigger(new List<Lead>{row});
+        Integration_Transaction__c t = insertLookupTransaction(row, '100001', 0);
+        Test.startTest();
+        new PincodeLookupQueueable.PincodeLookupFinalizer(new Set<Id>{t.Id}).execute(new FailedJobContext());
+        Test.stopTest();
+        Integration_Transaction__c txn = readTxn(t.Id);
+        System.assertEquals('Draft', txn.Status__c);
+        System.assertEquals(1, txn.No_of_Retries__c);
+        System.assert(txn.Error_Message__c.contains('fictional job failure'));
     }
 }
