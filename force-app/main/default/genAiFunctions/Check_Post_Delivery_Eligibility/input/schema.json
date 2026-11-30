@@ -1,0 +1,21 @@
+{
+  "required" : [ "issueType", "waybillNumber" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "issueType" : {
+      "title" : "Issue Type",
+      "description" : "Issue key: MATERIAL_DAMAGED, SHORTAGE, NOT_RECEIVED, SHOWN_DELIVERED, or STAFF_BEHAVIOUR.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "waybillNumber" : {
+      "title" : "Waybill Number",
+      "description" : "12-digit Safexpress waybill number provided by the customer.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

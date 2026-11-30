@@ -1,0 +1,21 @@
+{
+  "required" : [ "varWaybillNumber" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "varCurrentStatus" : {
+      "title" : "varCurrentStatus",
+      "description" : "The current status of the waybill returned from the status check action.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varWaybillNumber" : {
+      "title" : "varWaybillNumber",
+      "description" : "The 12-digit waybill tracking number provided by the user.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

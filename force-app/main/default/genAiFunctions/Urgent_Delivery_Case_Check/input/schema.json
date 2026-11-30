@@ -1,0 +1,21 @@
+{
+  "required" : [ "varCurrentStatus", "varWaybillNumber" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "varCurrentStatus" : {
+      "title" : "varCurrentStatus",
+      "description" : "Current normalized shipment status of the waybill (for example, In Transit or Arrived at Destination).   ",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varWaybillNumber" : {
+      "title" : "varWaybillNumber",
+      "description" : "The 12-digit Waybill Number or 12/14-digit E-Waybill Number for the shipment.   ",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

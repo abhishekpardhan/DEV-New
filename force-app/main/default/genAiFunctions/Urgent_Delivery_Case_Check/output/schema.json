@@ -1,0 +1,33 @@
+{
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "varCaseNumber" : {
+      "title" : "varCaseNumber",
+      "description" : "The existing open Delay in delivery case number for this waybill, if one exists.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : true,
+      "copilotAction:useHydratedPrompt" : false
+    },
+    "varHasOpenCase" : {
+      "title" : "varHasOpenCase",
+      "description" : "True if an open Delay in delivery case already exists for this waybill; false otherwise.",
+      "lightning:type" : "lightning__booleanType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : true,
+      "copilotAction:useHydratedPrompt" : false
+    },
+    "varWaybillNumber" : {
+      "title" : "varWaybillNumber",
+      "description" : "The 12-digit Waybill Number or 12/14-digit E-Waybill Number checked by this action.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : false,
+      "copilotAction:useHydratedPrompt" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

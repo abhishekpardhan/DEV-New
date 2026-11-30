@@ -1,0 +1,14 @@
+{
+  "required" : [ "customerConcern" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "customerConcern" : {
+      "title" : "Waybill Number",
+      "description" : "This is the input that the customer will enter to fetch the waybill status ",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

@@ -1,0 +1,49 @@
+{
+  "required" : [ "varDesignation", "varEmail", "varName", "varOrganisationName", "varPhone", "varPincode" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "varDesignation" : {
+      "title" : "varDesignation",
+      "description" : "Designation or job title of the customer in their organisation, as shared by the customer.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varEmail" : {
+      "title" : "varEmail",
+      "description" : "Email address of the customer, as shared by the customer.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varName" : {
+      "title" : "varName",
+      "description" : "Full name of the customer raising the business enquiry, as shared by the customer.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varOrganisationName" : {
+      "title" : "varOrganisationName",
+      "description" : "Name of the customer's organisation or company, as shared by the customer.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varPhone" : {
+      "title" : "varPhone",
+      "description" : "The customer's 10-digit mobile number, digits only, without the +91 country code, spaces or dashes.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "varPincode" : {
+      "title" : "varPincode",
+      "description" : "The 6-digit pincode that the action \"Check Pincode Serviceability\" returned as SERVICEABLE and that the customer confirmed.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

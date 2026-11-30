@@ -1,0 +1,14 @@
+{
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "waybillInfo" : {
+      "title" : "Waybill Info",
+      "description" : "Structured shipment data object",
+      "lightning:type" : "@apexClassType/c__WaybillData",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : true,
+      "copilotAction:isUsedByPlanner" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

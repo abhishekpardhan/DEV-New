@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Shows the customer the booking (pickup request) form. The customer registers the request inside the form with its Submit Request button; when the customer then clicks the chat Submit button, this action confirms the registration and returns the status, the reference number and the exact message to show the customer. It never creates a case itself. Never ask for the booking details in chat - the form collects them.</description>
+    <developerName>Confirm_Booking_Request</developerName>
+    <invocationTarget>SafexpressBookingRequestService</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>true</isIncludeInProgressIndicator>
+    <localDeveloperName>Confirm_Booking_Request</localDeveloperName>
+    <masterLabel>Confirm Booking Request</masterLabel>
+    <progressIndicatorMessage>Checking your pickup request...</progressIndicatorMessage>
+</GenAiFunction>

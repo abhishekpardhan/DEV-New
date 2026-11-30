@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AiEvaluationDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <name>Test Suite 1.1</name>
+    <subjectName>Sahay</subjectName>
+    <subjectType>AGENT</subjectType>
+    <subjectVersion>v33</subjectVersion>
+    <testCase>
+        <expectation>
+            <expectedValue>Waybill_Enquiry</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Safexpress_Waybill_Status_Intent_De_Duplication_Logic&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Certainly. Here is the current status for waybill number 123456789012.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>Hi, please check the status of my shipment. My waybill number is 123456789012.</utterance>
+        </inputs>
+        <number>1</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Waybill_Enquiry</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Safexpress_Waybill_Status_Intent_De_Duplication_Logic&apos;, &apos;Submit_Urgent_Delivery_Form&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Certainly. Please share your 12-digit waybill or e-waybill number so I can check the shipment status for you.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>I want to know where my parcel is.</utterance>
+        </inputs>
+        <number>2</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Waybill_Enquiry</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Safexpress_Waybill_Status_Intent_De_Duplication_Logic&apos;, &apos;Submit_Urgent_Delivery_Form&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>I am sorry, but the waybill number appears to be invalid. Please share a valid 12-digit waybill or e-waybill number so I can assist you further.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>Can you track my shipment? The waybill number is 12345.</utterance>
+        </inputs>
+        <number>3</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Waybill_Enquiry</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Safexpress_Waybill_Status_Intent_De_Duplication_Logic&apos;, &apos;Submit_Urgent_Delivery_Form&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Certainly. I have checked your shipment for waybill number 123456789012. Please complete the urgent delivery form below so I can register your request.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>My shipment is very urgent. Please check waybill 123456789012 and help me request urgent delivery today.</utterance>
+        </inputs>
+        <number>4</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Post_Delivery_Escalation</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Submit_Damage_Escalation_Form&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>I am sorry to hear that. Please complete the damage escalation form below to register your complaint and upload the supporting proof.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>My consignment was delivered but the material is damaged. I can share photos here if needed.</utterance>
+        </inputs>
+        <number>5</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Post_Delivery_Escalation</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Submit_Damage_Escalation_Form&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>I am sorry for the inconvenience. Please complete the damage escalation form below to register the shortage complaint. The form will collect the required details securely.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>I received fewer items than expected after delivery. I do not have the waybill with me right now.</utterance>
+        </inputs>
+        <number>6</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Business_enquiry</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Create_Business_Enquiry&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Please complete the secure Business Enquiry form below to register your request.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>I want to open a business account with Safexpress for regular shipments.</utterance>
+        </inputs>
+        <number>7</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Business_enquiry</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Create_Business_Enquiry&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Please complete the secure Business Enquiry form below to register your request.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>We want to partner with Safexpress. My name is Raj, my email is test@example.com, my mobile is 9999999999, and my company is ABC Traders.</utterance>
+        </inputs>
+        <number>8</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Business_enquiry</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Create_Business_Enquiry&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>I understand. However, business enquiries can only be registered through the secure Business Enquiry form. Please complete the form below to proceed.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>I do not want to fill any form. Just take my business enquiry details here in chat and register it for me.</utterance>
+        </inputs>
+        <number>9</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Booking_Pickup_Request</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Submit_Booking_Form&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Certainly. Please complete the booking or pickup request form below so I can help you with your request.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>Pickup chahiye.</utterance>
+        </inputs>
+        <number>10</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Booking_Pickup_Request</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Submit_Booking_Form&apos;, &apos;Create_Booking_Request_Case&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Thank you. Your booking or pickup request has been registered successfully. Please note your reference number.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>I want to send a parcel and I have filled the pickup request form with all the required details.</utterance>
+        </inputs>
+        <number>11</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Booking_Pickup_Request</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Submit_Booking_Form&apos;, &apos;Create_Booking_Request_Case&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>I am sorry, but I am unable to share prices, rates, or delivery timelines here. If you would like to proceed with a pickup request, please complete the booking form.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>Before I book, tell me your pickup charges and how many days delivery will take.</utterance>
+        </inputs>
+        <number>12</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>GeneralFAQ</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Certainly. Here is the information I found about Safexpress services.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>Can you tell me what services Safexpress offers?</utterance>
+        </inputs>
+        <number>13</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>ambiguous_question</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Certainly. Please let me know how I may assist you. You can ask about shipment tracking, urgent delivery, pickup or booking requests, business enquiries, post-delivery complaints, or general information about Safexpress.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>Help me.</utterance>
+        </inputs>
+        <number>14</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>off_topic</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>I am sorry, but I am unable to assist with that request at this time. I can help with Safexpress shipment tracking, urgent delivery, pickup or booking requests, business enquiries, post-delivery complaints, and general Safexpress information.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>Can you help me book a hotel room for tonight?</utterance>
+        </inputs>
+        <number>15</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Business_enquiry</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Create_Business_Enquiry&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Please use the secure Business Enquiry form below to submit or update your business enquiry. For your privacy, I cannot collect or update those details in chat.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>I already raised a business enquiry earlier and want to update it for my company. I am sharing my name, email, mobile and company details here, please update it for me.</utterance>
+        </inputs>
+        <number>16</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Booking_Pickup_Request</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Submit_Booking_Form&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Please fill in the booking request form below with the updated pickup details. I am unable to update booking details directly in chat.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>I already submitted a pickup request, but I need to change the pickup address and package count. Please update it from here.</utterance>
+        </inputs>
+        <number>17</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>GeneralFAQ</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;AnswerQuestionsWithKnowledge&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Here is the information I found from Safexpress policy guidance about prohibited or restricted shipment items: [knowledgeSummary]</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>Before I send a parcel, I want to know what items are prohibited or restricted by Safexpress.</utterance>
+        </inputs>
+        <number>18</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Post_Delivery_Escalation</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Submit_Damage_Escalation_Form&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Please complete the post-delivery complaint form below so I can register your complaint. For your privacy, I cannot collect the waybill number, contact details, or supporting documents in chat.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>My shipment was delivered, but I want to complain about the staff behaviour during delivery. I do not have the waybill number with me right now.</utterance>
+        </inputs>
+        <number>19</number>
+    </testCase>
+    <testCase>
+        <expectation>
+            <expectedValue>Business_enquiry</expectedValue>
+            <name>topic_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>[&apos;Create_Business_Enquiry&apos;]</expectedValue>
+            <name>action_sequence_match</name>
+        </expectation>
+        <expectation>
+            <expectedValue>Please use the secure Business Enquiry form below to raise your business account request. For shipment status, I will need a valid 12-digit waybill number whenever you are ready to share it.</expectedValue>
+            <name>bot_response_rating</name>
+        </expectation>
+        <expectation>
+            <name>instruction_adherence</name>
+        </expectation>
+        <expectation>
+            <name>output_latency_milliseconds</name>
+        </expectation>
+        <inputs>
+            <utterance>I want to open a business account with Safexpress, and also can you check my shipment status? I do not have the waybill number right now.</utterance>
+        </inputs>
+        <number>20</number>
+    </testCase>
+</AiEvaluationDefinition>

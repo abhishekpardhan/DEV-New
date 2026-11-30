@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Fetches shipment tracking status for a 12-digit Waybill or 12/14-digit E-Waybill, checks for open Delay in Delivery cases, and returns a status card.</description>
+    <developerName>Waybill_Tracking_Case_Check_Date_Check_and_Case_Details_Sharing_Action</developerName>
+    <invocationTarget>SafexpressWaybillEnquiryAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+    <localDeveloperName>Waybill_Tracking_Case_Check_Date_Check_and_Case_Details_Sharing_Action</localDeveloperName>
+    <masterLabel>Waybill Tracking Case Check Date Check and Case Details Sharing Action</masterLabel>
+</GenAiFunction>

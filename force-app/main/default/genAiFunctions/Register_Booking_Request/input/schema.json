@@ -1,0 +1,21 @@
+{
+  "required" : [ "bookingForm" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "bookingForm" : {
+      "title" : "Booking Form",
+      "description" : "The booking form exactly as the customer submitted it with the Submit button. Always collected from the customer through the form. Never fill this yourself and never ask for these details in chat.",
+      "lightning:type" : "c__bookingRequestForm",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : true
+    },
+    "messagingSessionId" : {
+      "title" : "Messaging Session Id",
+      "description" : "Internal. Id of the current messaging session, always set by the agent from the conversation. Never ask the customer for it.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

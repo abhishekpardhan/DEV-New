@@ -1,0 +1,15 @@
+{
+  "required" : [ "pincode" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "pincode" : {
+      "title" : "Pincode",
+      "description" : "6-digit Indian postal PIN code provided by the user when explicitly asked for pincode. Never pass a mobile number or any 10-digit value here.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType",
+  "lightning:textIndexed" : true
+}

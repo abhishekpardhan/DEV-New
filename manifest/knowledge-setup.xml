@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <!-- Core Agentforce Definitions & Versions (API v68.0+) -->
+    <types>
+        <members>*</members>
+        <name>AiAgentDefinition</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>AiAgentDefinitionVersion</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>AiAuthoringBundle</name>
+    </types>
+
+    <!-- Agent Planners (Reasoning Engine & Bundled Assets) -->
+    <types>
+        <members>*</members>
+        <name>GenAiPlannerBundle</name>
+    </types>
+    <!-- Use GenAiPlanner instead of GenAiPlannerBundle if on API v60.0 - v63.0 -->
+    <!--
+    <types>
+        <members>*</members>
+        <name>GenAiPlanner</name>
+    </types>
+    -->
+
+    <!-- Agent Topics & Actions -->
+    <types>
+        <members>*</members>
+        <name>GenAiPlugin</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>GenAiFunction</name>
+    </types>
+
+    <!-- Prompt Builder Templates & Activations -->
+    <types>
+        <members>*</members>
+        <name>GenAiPromptTemplate</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>GenAiPromptTemplateActv</name>
+    </types>
+
+    <!-- Underlying Bot Framework (Required for API v67.0 and earlier) -->
+    <types>
+        <members>*</members>
+        <name>Bot</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>BotVersion</name>
+    </types>
+
+    <!-- Agent Testing / Evaluations & Custom UI Types -->
+    <types>
+        <members>*</members>
+        <name>AiEvaluationDefinition</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>LightningTypeBundle</name>
+    </types>
+
+    <!-- Common Underlying Dependencies (Optional - uncomment if needed) -->
+    <!--
+    <types>
+        <members>*</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>PermissionSet</name>
+    </types>
+    -->
+
+    <version>68.0</version>
+</Package>

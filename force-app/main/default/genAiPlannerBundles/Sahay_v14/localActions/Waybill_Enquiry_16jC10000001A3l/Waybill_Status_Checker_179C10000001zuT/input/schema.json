@@ -1,0 +1,42 @@
+{
+  "required" : [ "waybillNumber" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "customerConcern" : {
+      "title" : "Customer Concern",
+      "description" : "Customer concern for urgent delivery request",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "eWaybillNumber" : {
+      "title" : "E-Waybill Number",
+      "description" : "15-digit E-Waybill number as fallback",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "isUrgentDeliveryRequest" : {
+      "title" : "Is Urgent Delivery Request",
+      "description" : "Set to true when customer explicitly requests urgent delivery",
+      "lightning:type" : "lightning__booleanType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "messagingSessionId" : {
+      "title" : "Messaging Session Id",
+      "description" : "Ongoing Messaging Session Id",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    },
+    "waybillNumber" : {
+      "title" : "Waybill Number",
+      "description" : "12-digit Safexpress waybill number or customer query input",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

@@ -102,7 +102,7 @@
     },
     "status" : {
       "title" : "Status",
-      "description" : "CREATED = the form registered a new business enquiry. DUPLICATE = a business enquiry already exists with the same mobile number and email. FORM_INCOMPLETE = the customer clicked the chat Submit before completing the form with its Submit Request button. ERROR = the request could not be processed.",
+      "description" : "CREATED = a new business enquiry was registered. DUPLICATE = a business enquiry already exists with the same mobile number and email; nothing new was registered. VALIDATION_ERROR = some details were not valid; nothing was registered. ERROR = the request could not be processed; nothing was registered.",
       "lightning:type" : "lightning__textType",
       "lightning:isPII" : false,
       "copilotAction:isDisplayable" : false,

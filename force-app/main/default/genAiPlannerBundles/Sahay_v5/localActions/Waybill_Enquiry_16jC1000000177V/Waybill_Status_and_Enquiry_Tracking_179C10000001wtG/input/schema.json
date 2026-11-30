@@ -1,0 +1,14 @@
+{
+  "required" : [ "customerConcern" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "customerConcern" : {
+      "title" : "Waybill Number",
+      "description" : "12-digit Safexpress waybill number or input entered by user",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

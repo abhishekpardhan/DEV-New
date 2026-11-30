@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiFunction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Read-only pre-check: verifies shipment is Delivered and no open complaint exists for the same waybill and issue type.</description>
+    <developerName>Check_Post_Delivery_Eligibility</developerName>
+    <invocationTarget>SafexpressPostDeliveryPreCheckAction</invocationTarget>
+    <invocationTargetType>apex</invocationTargetType>
+    <isConfirmationRequired>false</isConfirmationRequired>
+    <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+    <localDeveloperName>Check_Post_Delivery_Eligibility</localDeveloperName>
+    <masterLabel>Check Post Delivery Eligibility</masterLabel>
+</GenAiFunction>

@@ -1,0 +1,22 @@
+{
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "varCaseNumber" : {
+      "title" : "varCaseNumber",
+      "description" : "Case number of the business enquiry case created in Salesforce. Share this case number with the customer as the reference number.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : true
+    },
+    "varStatus" : {
+      "title" : "varStatus",
+      "description" : "Result of the action. SUCCESS means the case was created. INVALID_NAME means the name is not valid. INVALID_PHONE means the phone number is not valid. ERROR means the case could not be created. Never show this value to the customer.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isDisplayable" : false,
+      "copilotAction:isUsedByPlanner" : true
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}

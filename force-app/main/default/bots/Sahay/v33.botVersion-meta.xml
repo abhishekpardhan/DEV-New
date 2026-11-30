@@ -1,0 +1,485 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<BotVersion xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>v33</fullName>
+    <articleAnswersGPTEnabled>false</articleAnswersGPTEnabled>
+    <botDialogs>
+        <botSteps>
+            <botMessages>
+                <message>Namaste! 🙏 Welcome to Safexpress.
+
+I&apos;m Sahay, your virtual assistant. I can help you with:
+
+📦 Track a shipment
+⏰ Delay or delivery complaints
+🤝 Business enquiries
+
+How may I assist you today?</message>
+                <messageIdentifier>e1a3e858-f2a2-404e-bd7e-f92547a29d64</messageIdentifier>
+            </botMessages>
+            <stepIdentifier>670bd0e5-3ad2-43a9-9b45-bd4709588442</stepIdentifier>
+            <type>Message</type>
+        </botSteps>
+        <botSteps>
+            <stepIdentifier>d179d9ac-70ae-49f7-9ff7-13b968be47e0</stepIdentifier>
+            <type>Wait</type>
+        </botSteps>
+        <developerName>Welcome</developerName>
+        <isPlaceholderDialog>false</isPlaceholderDialog>
+        <label>Welcome</label>
+        <showInFooterMenu>false</showInFooterMenu>
+    </botDialogs>
+    <botDialogs>
+        <botSteps>
+            <botMessages>
+                <message>Something went wrong. Could you please try again?</message>
+                <messageIdentifier>126a9f83-db5f-42cd-9403-a90c34f5c918</messageIdentifier>
+            </botMessages>
+            <stepIdentifier>d0cdfcab-8eda-467e-8d9b-33979ea513c6</stepIdentifier>
+            <type>Message</type>
+        </botSteps>
+        <botSteps>
+            <stepIdentifier>5af5c8bc-afc0-404d-b840-5ad73b8c2e42</stepIdentifier>
+            <type>Wait</type>
+        </botSteps>
+        <developerName>Rich_Content_Error_Handling</developerName>
+        <isPlaceholderDialog>false</isPlaceholderDialog>
+        <label>Error Handler</label>
+        <showInFooterMenu>false</showInFooterMenu>
+    </botDialogs>
+    <botDialogs>
+        <botSteps>
+            <conversationSystemMessage>
+                <type>Transfer</type>
+            </conversationSystemMessage>
+            <stepIdentifier>66ebcb0d-15e5-4031-b76c-5e4eb22eaf2e</stepIdentifier>
+            <type>SystemMessage</type>
+        </botSteps>
+        <developerName>Transfer_To_Agent</developerName>
+        <isPlaceholderDialog>false</isPlaceholderDialog>
+        <label>Transfer To Agent</label>
+        <showInFooterMenu>false</showInFooterMenu>
+    </botDialogs>
+    <citationsEnabled>false</citationsEnabled>
+    <conversationDefinitionPlanners>
+        <genAiPlannerName>Sahay_v33</genAiPlannerName>
+    </conversationDefinitionPlanners>
+    <conversationSystemDialogs>
+        <dialog>Rich_Content_Error_Handling</dialog>
+        <type>ErrorHandling</type>
+    </conversationSystemDialogs>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Stores the Salesforce Contact ID associated with the end user who sent the inbound email.</description>
+        <developerName>endUserContactId</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>End User Contact Id</label>
+        <visibility>External</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Status of the last Business Enquiry action result: CREATED, DUPLICATE, FORM_INCOMPLETE or ERROR.</description>
+        <developerName>be_status</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Be Status</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Weight</description>
+        <developerName>bk_weight</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Weight</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Delivery Pincode</description>
+        <developerName>bk_delivery_pincode</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Delivery Pincode</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Result of the last pincode check: SERVICEABLE, INVALID_FORMAT, NOT_SERVICEABLE or ERROR, or REJECTED when the customer said the location shown was not correct.</description>
+        <developerName>bi_pincode_status</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bi Pincode Status</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Email</description>
+        <developerName>bk_email</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Email</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Name</description>
+        <developerName>bk_name</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Name</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Delivery Location</description>
+        <developerName>bk_delivery_location</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Delivery Location</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The next topic to be visited</description>
+        <developerName>AgentScriptInternal_next_topic</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Next Topic</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Result of the booking form check: VALID, INVALID or ERROR.</description>
+        <developerName>bk_form_status</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Form Status</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Email address the customer entered in the Business Enquiry form.</description>
+        <developerName>be_email</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Be Email</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Packages</description>
+        <developerName>bk_packages</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Packages</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Full name the customer entered in the Business Enquiry form.</description>
+        <developerName>be_customer_name</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Be Customer Name</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The customer&apos;s mobile number as exactly 10 digits: no +91, no leading 0, no spaces or dashes. Save it only after it passes every mobile number check.</description>
+        <developerName>bi_phone</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bi Phone</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Phone</description>
+        <developerName>bk_phone</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Phone</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The name of the customer&apos;s organisation or company, as the customer typed it.</description>
+        <developerName>bi_org_name</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bi Org Name</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Error Message</description>
+        <developerName>bk_error_message</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Error Message</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Case Number</description>
+        <developerName>bk_case_number</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Case Number</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Internal copy of bi_phone taken at the end of every turn by after_reasoning. When it equals bi_phone, the mobile number was saved in an earlier turn. Never set it from a customer message.</description>
+        <developerName>bi_phone_settled</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bi Phone Settled</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Reference number of the business enquiry case, returned by Create Business Enquiry Case.</description>
+        <developerName>bi_case_number</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bi Case Number</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The customer&apos;s designation or job title in their organisation, as the customer typed it.</description>
+        <developerName>bi_designation</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bi Designation</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Reference number (case number) of the business enquiry registered or found in this conversation.</description>
+        <developerName>be_case_number</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Be Case Number</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Stores the authentication key that&apos;s used to generate the verification code.</description>
+        <developerName>authenticationKey</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Authentication Key</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Pickup Pincode</description>
+        <developerName>bk_pickup_pincode</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Pickup Pincode</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Stores the Salesforce user ID or contact ID.</description>
+        <developerName>customerId</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Customer Id</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Internal flag. YES once the summary of all details was shown at the end of a turn. Set only by after_reasoning and cleared whenever a detail changes. Never set it from a customer message.</description>
+        <developerName>bi_summary_shown</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bi Summary Shown</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>YES once the booking form has been shown in this booking attempt.</description>
+        <developerName>bk_form_shown</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Form Shown</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>City of the pincode entered in the Business Enquiry form.</description>
+        <developerName>be_city</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Be City</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>10-digit mobile number the customer entered in the Business Enquiry form.</description>
+        <developerName>be_mobile</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Be Mobile</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Boolean</dataType>
+        <description>Runtime condition evaluation for if statements</description>
+        <developerName>AgentScriptInternal_condition_1</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Runtime Condition 1</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Case Status</description>
+        <developerName>bk_case_status</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Case Status</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>6-digit pincode the customer entered in the Business Enquiry form.</description>
+        <developerName>be_pincode</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Be Pincode</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Pickup Address</description>
+        <developerName>bk_pickup_address</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Pickup Address</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Internal flag. YES once the customer confirmed the location on the Location Card. Set only by confirm_location and cleared by change_pincode. Never set it from a customer message.</description>
+        <developerName>bi_location_ok</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bi Location Ok</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Stores the Salesforce Case ID created by an inbound email.</description>
+        <developerName>emailCaseId</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Email Case Id</label>
+        <visibility>External</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The customer&apos;s email address after cleaning (no spaces, no full stop at the end). Save it only after it passes every email check.</description>
+        <developerName>bi_email</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bi Email</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Stores email address of the end user who sent the inbound email.</description>
+        <developerName>endUserEmail</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>End User Email</label>
+        <visibility>External</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The agent instructions</description>
+        <developerName>AgentScriptInternal_agent_instructions</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Agent Instructions</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Invalid Fields</description>
+        <developerName>bk_invalid_fields</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Invalid Fields</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Organisation name the customer entered in the Business Enquiry form.</description>
+        <developerName>be_organisation</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Be Organisation</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Boolean</dataType>
+        <description>Stores if BI action has been invoked or not</description>
+        <developerName>case_created</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Case Created</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>This variable may also be referred to as VerifiedCustomerId</description>
+        <developerName>VerifiedCustomerId</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Verified Customer Id</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Bk Pickup Location</description>
+        <developerName>bk_pickup_location</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bk Pickup Location</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Result of the last Create Business Enquiry Case run: SUCCESS, INVALID_NAME, INVALID_PHONE or ERROR.</description>
+        <developerName>bi_case_status</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bi Case Status</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The customer&apos;s full name for the business enquiry. Save it only after it passes every name check.</description>
+        <developerName>bi_name</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bi Name</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Designation the customer entered in the Business Enquiry form.</description>
+        <developerName>be_designation</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Be Designation</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Boolean</dataType>
+        <description>Stores a boolean value that indicates whether the customer code is verified.</description>
+        <developerName>isVerified</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>isVerified</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>The pincode exactly as the customer typed it in reply to the pincode question. Never a mobile number or part of one.</description>
+        <developerName>bi_pincode</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Bi Pincode</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>Stores the customer ID type, whether it&apos;s a Salesforce user or a contact.</description>
+        <developerName>customerType</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Customer Type</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <conversationVariables>
+        <dataType>Text</dataType>
+        <description>State of the pincode entered in the Business Enquiry form.</description>
+        <developerName>be_state</developerName>
+        <includeInPrompt>false</includeInPrompt>
+        <label>Be State</label>
+        <visibility>Internal</visibility>
+    </conversationVariables>
+    <copilotPrimaryLanguage>en_US</copilotPrimaryLanguage>
+    <copilotSecondaryLanguages>en_GB</copilotSecondaryLanguages>
+    <defaultStdObjForContactIdFltrEnabled>false</defaultStdObjForContactIdFltrEnabled>
+    <entryDialog>Welcome</entryDialog>
+    <intentDisambiguationEnabled>false</intentDisambiguationEnabled>
+    <intentV3Enabled>false</intentV3Enabled>
+    <isScriptCompatibleAgent>true</isScriptCompatibleAgent>
+    <knowledgeActionEnabled>false</knowledgeActionEnabled>
+    <knowledgeFallbackEnabled>false</knowledgeFallbackEnabled>
+    <smallTalkEnabled>false</smallTalkEnabled>
+    <staticPromptsEnabled>false</staticPromptsEnabled>
+    <stopRecPrompts>false</stopRecPrompts>
+    <stopWelcomePrompts>false</stopWelcomePrompts>
+    <surfacesEnabled>false</surfacesEnabled>
+    <toneType>Casual</toneType>
+</BotVersion>

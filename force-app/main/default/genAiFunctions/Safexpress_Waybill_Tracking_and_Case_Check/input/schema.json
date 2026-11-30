@@ -1,0 +1,14 @@
+{
+  "required" : [ "waybillNumber" ],
+  "unevaluatedProperties" : false,
+  "properties" : {
+    "waybillNumber" : {
+      "title" : "Waybill Number",
+      "description" : "The 12-digit Waybill Number or 12/14-digit E-Waybill Number provided by the customer.",
+      "lightning:type" : "lightning__textType",
+      "lightning:isPII" : false,
+      "copilotAction:isUserInput" : false
+    }
+  },
+  "lightning:type" : "lightning__objectType"
+}
